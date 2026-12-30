@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard — CampusEats</title>
+  <meta name="publisher" content="Jayram Mule" />
+  <meta name="description" content="Compare canteen orders by hour, explore the weekly heatmap and find quieter times to visit. Published by Jayram Mule." />
+  <meta name="theme-color" content="#0b0a09" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&amp;f[]=satoshi@400,500,700&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","gsap":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js","gsap/ScrollTrigger":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js","lenis":"https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs"}}</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Peak-hour analytics</div>
+        <h1 class="page-title" data-split>When does the <em>canteen</em> break?</h1>
+        <p class="lede" data-reveal>The date range applies to the four totals and hourly chart. Tap <code>&lt;/&gt; SQL</code> to see the query.</p>
+      </div>
+      <div class="filters" data-reveal>
+        <select id="fCanteen" class="select" aria-label="Canteen"><option value="">All canteens</option></select>
+        <div class="seg" id="fRange"><button class="on" data-d="">All time</button><button data-d="30">30 days</button><button data-d="7">7 days</button></div>
+      </div>
+    </div>
+
+    <div class="grid g-4" id="kpis">
+      <div class="card kpi" data-reveal><div class="kpi-label">Orders</div><div class="kpi-value" id="kTotal">–</div></div>
+      <div class="card kpi" data-reveal><div class="kpi-label">Revenue</div><div class="kpi-value" id="kRev">–</div></div>
+      <div class="card kpi" data-reveal><div class="kpi-label">Avg rating</div><div class="kpi-value" id="kRating">–</div></div>
+      <div class="card kpi" data-reveal><div class="kpi-label">Avg wait</div><div class="kpi-value" id="kWait">–</div></div>
+    </div>
+
+    <div class="grid g-3" style="margin-top:18px">
+      <section class="card span-2" data-reveal>
+        <div class="card-head"><div><div class="card-title">Orders by hour</div><div class="card-sub" id="peakSub">Bars = orders, line = revenue</div></div><button class="sql-toggle">&lt;/&gt; SQL</button></div>
+        <div class="sql-panel"><div><pre class="sql" data-raw>SELECT o.order_hour AS hour_of_day,
+       COUNT(*) AS total_orders,
+       SUM(o.total_amount) AS total_revenue
+FROM Orders o
+JOIN Stall s ON o.stall_id = s.stall_id
+WHERE o.status &lt;&gt; 'cancelled'
+GROUP BY o.order_hour
+ORDER BY o.order_hour</pre></div></div>
+        <div class="chart-box"><canvas id="peakChart" aria-label="Orders by hour chart"></canvas></div>
+      </section>
+      <section class="card" data-reveal>
+        <div class="card-head"><div><div class="card-title">Best time to go</div><div class="card-sub">Quietest hour for a stall</div></div><button class="sql-toggle">&lt;/&gt; SQL</button></div>
+        <div class="sql-panel"><div><pre class="sql" data-raw>WITH StallHourly AS (
+  SELECT stall_id, order_hour, COUNT(*) AS order_count,
+         AVG(TIMESTAMPDIFF(MINUTE, order_time, pickup_time)) AS avg_wait,
+         ROW_NUMBER() OVER (PARTITION BY stall_id
+                            ORDER BY COUNT(*) ASC) AS rn
+  FROM Orders WHERE status = 'completed'
+  GROUP BY stall_id, order_hour
+)
+SELECT * FROM StallHourly WHERE rn = 1 AND stall_id = ?</pre></div></div>
+        <select id="btStall" class="select" style="width:100%" aria-label="Stall"></select>
+        <div class="best-time"><div class="big" id="btHour">–</div><div class="muted" id="btMeta"></div></div>
+        <p class="muted" style="font-size:13px;margin-top:14px" id="btNote"></p>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:18px" data-reveal>
+      <div class="card-head"><div><div class="card-title">Weekly rush heatmap</div><div class="card-sub">Day of week × hour. Darker means quieter.</div></div><button class="sql-toggle">&lt;/&gt; SQL</button></div>
+      <div class="sql-panel"><div><pre class="sql" data-raw>SELECT DAYOFWEEK(order_time) AS day_num, DAYNAME(order_time) AS day_name,
+       order_hour, COUNT(*) AS order_count
+FROM Orders
+WHERE status &lt;&gt; 'cancelled'
+GROUP BY day_num, day_name, order_hour</pre></div></div>
+      <div id="heat" style="overflow-x:auto"></div>
+    </section>
+
+    <div class="more-wrap"><button class="btn btn-ghost" id="moreBtn" aria-expanded="false">More insights <span class="arrow">↓</span></button></div>
+    <div id="more" hidden>
+    <div class="grid g-2" style="margin-top:18px">
+      <section class="card" data-reveal>
+        <div class="card-head"><div><div class="card-title">Top-selling items</div><div class="card-sub">4-table join + SUM</div></div><button class="sql-toggle">&lt;/&gt; SQL</button></div>
+        <div class="sql-panel"><div><pre class="sql" data-raw>SELECT m.name, s.name AS stall,
+       SUM(oi.quantity) AS qty_sold,
+       SUM(oi.quantity * oi.unit_price) AS revenue
+FROM OrderItem oi
+JOIN Orders o   ON oi.order_id = o.order_id
+JOIN MenuItem m ON oi.item_id = m.item_id
+JOIN Stall s    ON m.stall_id = s.stall_id
+WHERE o.status &lt;&gt; 'cancelled'
+GROUP BY m.item_id, m.name, s.name
+ORDER BY qty_sold DESC
+LIMIT 8</pre></div></div>
+        <div class="bar-list" id="topItems"></div>
+      </section>
+      <section class="card" data-reveal>
+        <div class="card-head"><div><div class="card-title">Stall leaderboard</div><div class="card-sub">From the view <code>v_stall_performance</code></div></div><button class="sql-toggle">&lt;/&gt; SQL</button></div>
+        <div class="sql-panel"><div><pre class="sql" data-raw>-- The view hides a 4-table LEFT JOIN + aggregation
+SELECT stall_name, total_orders, total_revenue,
+       avg_rating, avg_wait_min
+FROM v_stall_performance
+ORDER BY total_revenue DESC</pre></div></div>
+        <div id="stallTable"></div>
+      </section>
+    </div>
+
+    <div class="grid g-3" style="margin-top:18px">
+      <section class="card" data-reveal>
+        <div class="card-head"><div><div class="card-title">Loyalty tiers</div><div class="card-sub">CASE WHEN on total spend</div></div><button class="sql-toggle">&lt;/&gt; SQL</button></div>
+        <div class="sql-panel"><div><pre class="sql" data-raw>SELECT loyalty_tier, COUNT(*) AS customers,
+       SUM(total_spend) AS revenue
+FROM v_loyalty_tiers   -- Gold ≥ 1500, Silver ≥ 600, else Bronze
+GROUP BY loyalty_tier</pre></div></div>
+        <div class="chart-box" style="height:240px"><canvas id="loyaltyChart"></canvas></div>
+      </section>
+      <section class="card" data-reveal>
+        <div class="card-head"><div><div class="card-title">Wait time vs rating</div><div class="card-sub">Do slow orders get worse reviews?</div></div><button class="sql-toggle">&lt;/&gt; SQL</button></div>
+        <div class="sql-panel"><div><pre class="sql" data-raw>SELECT CASE
+         WHEN TIMESTAMPDIFF(MINUTE, o.order_time, o.pickup_time) &lt;= 10 THEN '0-10 min'
+         WHEN TIMESTAMPDIFF(MINUTE, o.order_time, o.pickup_time) &lt;= 20 THEN '11-20 min'
+         ELSE '21+ min' END AS wait_bucket,
+       COUNT(*) AS reviews, AVG(r.rating) AS avg_rating
+FROM Review r JOIN Orders o ON r.order_id = o.order_id
+GROUP BY wait_bucket</pre></div></div>
+        <div class="chart-box" style="height:240px"><canvas id="waitChart"></canvas></div>
+      </section>
+      <section class="card" data-reveal>
+        <div class="card-head"><div><div class="card-title">Cancellations</div><div class="card-sub">Conditional aggregation</div></div><button class="sql-toggle">&lt;/&gt; SQL</button></div>
+        <div class="sql-panel"><div><pre class="sql" data-raw>SELECT COUNT(*) AS total_orders,
+       SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled,
+       100 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*) AS pct
+FROM Orders</pre></div></div>
+        <div class="kpi-value" id="cancelPct" style="font-size:64px;color:var(--chilli)">–</div>
+        <p class="muted" id="cancelMeta" style="margin-top:8px"></p>
+        <div class="muted" style="margin-top:24px;font-size:13px">Repeat vs new customers (CTE)</div>
+        <div id="repeat" class="stack" style="margin-top:10px"></div>
+      </section>
+    </div>
+
+    <div class="grid g-2" style="margin-top:18px">
+      <section class="card" data-reveal>
+        <div class="card-head"><div><div class="card-title">Week-over-week growth</div><div class="card-sub">Window function <code>LAG()</code></div></div><button class="sql-toggle">&lt;/&gt; SQL</button></div>
+        <div class="sql-panel"><div><pre class="sql" data-raw>WITH weekly AS (
+  SELECT YEARWEEK(order_time, 1) AS yw, MIN(DATE(order_time)) AS week_start,
+         COUNT(*) AS orders, SUM(total_amount) AS revenue
+  FROM Orders WHERE status &lt;&gt; 'cancelled'
+  GROUP BY YEARWEEK(order_time, 1)
+)
+SELECT week_start, orders, revenue,
+       LAG(revenue) OVER (ORDER BY yw) AS prev_revenue
+FROM weekly ORDER BY yw DESC</pre></div></div>
+        <div id="wow"></div>
+      </section>
+      <section class="card" data-reveal>
+        <div class="card-head"><div><div class="card-title">Top customers</div><div class="card-sub">Window function <code>RANK()</code></div></div><button class="sql-toggle">&lt;/&gt; SQL</button></div>
+        <div class="sql-panel"><div><pre class="sql" data-raw>SELECT name, department, total_orders, total_spend,
+       RANK() OVER (ORDER BY total_spend DESC) AS spend_rank
+FROM v_customer_loyalty
+LIMIT 10</pre></div></div>
+        <div id="topCust"></div>
+      </section>
+    </div>
+    </div>
+  </main>
+
+  <footer class="publisher-credit">
+    <span>Published by <a href="https://github.com/Jayram-5787" rel="noopener noreferrer" target="_blank">Jayram Mule</a></span>
+    <a href="https://github.com/Jayram-5787/CampusEats" rel="noopener noreferrer" target="_blank">View on GitHub <span aria-hidden="true">↗</span></a>
+  </footer>
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

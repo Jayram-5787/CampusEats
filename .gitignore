@@ -1,0 +1,49 @@
+# Local settings and private keys
+.env
+.env.*
+!.env.example
+*.local
+*.key
+*.pem
+*.p12
+*.pfx
+.my.cnf
+my.cnf
+secrets/
+
+# Python
+.venv*/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+
+# Local demo data and generated website
+dist/
+.campuseats-snapshot-*/
+node_modules/
+.vercel/
+.playwright-mcp/
+*.log
+*.sql.gz
+*.sqlite*
+*.db
+*.dump
+*.bak
+*.zip
+/dumps/
+/backups/
+/mysql-data/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

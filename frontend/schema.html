@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Schema & ER diagram — CampusEats</title>
+  <meta name="publisher" content="Jayram Mule" />
+  <meta name="description" content="Explore the CampusEats database, its table relationships and sample records. Published by Jayram Mule." />
+  <meta name="theme-color" content="#0b0a09" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&amp;f[]=satoshi@400,500,700&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","gsap":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js","gsap/ScrollTrigger":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js","lenis":"https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs"}}</script>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">ER model</div>
+        <h1 class="page-title" data-split>Every table, <em>one map.</em></h1>
+        <p class="lede" data-reveal>Built from <code>information_schema</code>. Hover to trace links or click to see sample rows.</p>
+        <p class="stat-line" id="statLine" data-reveal>–</p>
+      </div>
+    </div>
+
+    <div class="er-wrap" id="er" data-reveal>
+      <div class="er-tools">
+        <button class="btn btn-ghost btn-sm" id="zOut" aria-label="Zoom out">−</button>
+        <button class="btn btn-ghost btn-sm" id="zFit">Fit</button>
+        <button class="btn btn-ghost btn-sm" id="zIn" aria-label="Zoom in">+</button>
+      </div>
+      <div class="er-stage" id="stage"><svg id="edges"></svg></div>
+      <div class="er-legend"><span><span class="k pk">PK</span> primary key</span><span><span class="k fk">FK</span> foreign key</span><span><span class="k uq">UQ</span> unique</span><span>1 — N: one-to-many</span><span>1 — 1: one-to-one</span></div>
+    </div>
+
+    <section class="card" style="margin-top:18px" id="sampleCard" data-reveal>
+      <div class="card-head"><div><div class="card-title" id="sampleTitle">Sample rows</div><div class="card-sub" id="sampleSub">Click any table above.</div></div></div>
+      <div id="sample"><div class="empty">Click a table in the diagram to preview its rows.</div></div>
+    </section>
+
+  </main>
+
+  <footer class="publisher-credit">
+    <span>Published by <a href="https://github.com/Jayram-5787" rel="noopener noreferrer" target="_blank">Jayram Mule</a></span>
+    <a href="https://github.com/Jayram-5787/CampusEats" rel="noopener noreferrer" target="_blank">View on GitHub <span aria-hidden="true">↗</span></a>
+  </footer>
+  <script type="module" src="js/schema.js"></script>
+</body>
+</html>

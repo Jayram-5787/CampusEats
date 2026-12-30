@@ -1,0 +1,17 @@
+# For a demo, publish only the generated dist folder.
+.env*
+.git*
+.venv*
+.venv*/
+venv/
+backend/
+db/
+docs/
+seed/
+tests/
+scripts/
+*.py
+*.sql
+*.zip
+*.pem
+*.key

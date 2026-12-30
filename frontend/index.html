@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CampusEats — Canteen orders & peak-hour analytics</title>
+  <meta name="publisher" content="Jayram Mule" />
+  <meta name="description" content="CampusEats uses MySQL to turn canteen orders into peak-hour insights. Published by Jayram Mule." />
+  <meta name="theme-color" content="#0b0a09" />
+  <meta property="og:title" content="CampusEats — Lunch rush, decoded" />
+  <meta property="og:description" content="Canteen orders and peak-hour analytics. A DBMS project published by Jayram Mule." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&amp;f[]=satoshi@400,500,700&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","gsap":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js","gsap/ScrollTrigger":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js","lenis":"https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs"}}</script>
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <main>
+    <section class="hero">
+      <div class="hero-meta"><span>DBMS micro project</span><span>MySQL · Flask · Three.js</span></div>
+      <div class="hero-copy">
+        <h1 data-split>Lunch rush,<br /><span class="accent">decoded.</span></h1>
+        <div class="hero-sub" data-reveal>
+          <p>Canteen orders in a MySQL database, and the SQL that finds the rush.</p>
+          <div class="row">
+            <a href="order.html" class="btn btn-primary">Place an order <span class="arrow">→</span></a>
+            <a href="lab.html" class="btn btn-ghost">Viva mode</a>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true">Scroll<i></i></div>
+    </section>
+
+    <section class="explode" id="explode" aria-label="How one order is stored">
+      <div class="explode-sticky">
+        <div class="explode-steps">
+          <div class="explode-step on">
+            <div class="num">01 / 04 · Orders</div>
+            <h2>One plate,<br />one row.</h2>
+            <p>Each order is one row in <code>Orders</code>.</p>
+          </div>
+          <div class="explode-step">
+            <div class="num">02 / 04 · OrderItem</div>
+            <h2>Each katori,<br />one row.</h2>
+            <p><code>OrderItem</code> links orders and dishes (many-to-many).</p>
+          </div>
+          <div class="explode-step">
+            <div class="num">03 / 04 · MenuItem</div>
+            <h2>Each dish,<br />stored once.</h2>
+            <p>The menu holds the current price. Each <code>OrderItem</code> keeps the purchase price.</p>
+          </div>
+          <div class="explode-step">
+            <div class="num">04 / 04 · Payment, Review</div>
+            <h2>Pay once.<br />Rate once.</h2>
+            <p>Unique keys allow one payment and at most one review per order.</p>
+          </div>
+        </div>
+        <div></div>
+        <div class="progress-rail" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <div class="section-solid">
+      <section class="section" id="rush">
+        <div class="rush">
+          <div>
+            <div class="eyebrow">Peak hours</div>
+            <h2 class="big" data-split>The <span style="color:var(--saffron)" id="peakName">1 PM</span> stampede.</h2>
+            <div style="margin-top:40px" data-reveal>
+              <div class="big-stat" id="lunchShare">–</div>
+              <p class="muted" style="margin-top:12px">of all orders land between 12 and 2 PM.</p>
+            </div>
+            <div style="margin-top:28px" data-reveal data-sql-scope>
+              <button class="sql-toggle" type="button">&lt;/&gt; SQL</button>
+              <div class="sql-panel" style="margin-top:12px"><div><pre class="sql" data-raw>SELECT DAYNAME(order_time) AS day, order_hour,
+       COUNT(*) AS orders
+FROM Orders
+WHERE status &lt;&gt; 'cancelled'
+GROUP BY DAYOFWEEK(order_time), day, order_hour</pre></div></div>
+            </div>
+          </div>
+          <div class="rush-canvas" id="rushCanvas" data-reveal>
+            <div class="rush-tip" id="rushTip"></div>
+            <div class="rush-legend"><span>Each tower = one hour of one weekday</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="eyebrow">See it work</div>
+        <nav class="index-list" aria-label="Explore">
+          <a href="order.html" data-reveal><span class="n">01</span><span class="t">Order</span><span class="d">A stored procedure, in one transaction</span><span class="arrow">→</span></a>
+          <a href="dashboard.html" data-reveal><span class="n">02</span><span class="t">Dashboard</span><span class="d">Peak hours from GROUP BY and views</span><span class="arrow">→</span></a>
+          <a href="kitchen.html" data-reveal><span class="n">03</span><span class="t">Kitchen</span><span class="d">Status changes that fire triggers</span><span class="arrow">→</span></a>
+          <a href="lab.html" data-reveal><span class="n">04</span><span class="t">Viva</span><span class="d">Every concept, one click, real SQL</span><span class="arrow">→</span></a>
+          <a href="schema.html" data-reveal><span class="n">05</span><span class="t">Schema</span><span class="d">Interactive ER diagram</span><span class="arrow">→</span></a>
+        </nav>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-row">
+          <div>CampusEats · Canteen orders & peak-hour analytics</div>
+          <div>MySQL 8 · Flask · Three.js</div>
+        </div>
+        <p class="publisher-credit">
+          <span>Published by <a href="https://github.com/Jayram-5787" rel="noopener noreferrer" target="_blank">Jayram Mule</a></span>
+          <a href="https://github.com/Jayram-5787/CampusEats" rel="noopener noreferrer" target="_blank">View on GitHub <span aria-hidden="true">↗</span></a>
+        </p>
+        <div class="footer-word" aria-hidden="true">CampusEats</div>
+      </footer>
+    </div>
+  </main>
+
+  <script type="module" src="js/landing.js"></script>
+</body>
+</html>

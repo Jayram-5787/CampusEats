@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kitchen — CampusEats</title>
+  <meta name="publisher" content="Jayram Mule" />
+  <meta name="description" content="Explore the kitchen queue, menu availability, stock and order history with CampusEats. Published by Jayram Mule." />
+  <meta name="theme-color" content="#0b0a09" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&amp;f[]=satoshi@400,500,700&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","gsap":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js","gsap/ScrollTrigger":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js","lenis":"https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs"}}</script>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Kitchen</div>
+        <h1 class="page-title" data-split>Behind <em>the counter.</em></h1>
+        <p class="lede" data-reveal>Every button here is a plain <code>UPDATE</code>. Triggers write the logs by themselves.</p>
+      </div>
+      <label class="field" data-reveal>Stall<select id="stallSel" class="select" style="min-width:260px"></select></label>
+    </div>
+
+    <div class="seg" id="tabs" role="tablist" style="margin-bottom:18px" data-reveal>
+      <button data-tab="tickets" class="on" role="tab">Live tickets</button>
+      <button data-tab="menu" role="tab">Menu & stock</button>
+      <button data-tab="history" role="tab">Orders & audit log</button>
+    </div>
+
+    <section class="card" data-pane="tickets">
+      <div class="card-head"><div><div class="card-title">Live tickets</div><div class="card-sub" id="queueLine">–</div></div><button class="btn btn-ghost btn-sm" id="refresh">Refresh</button></div>
+      <div class="kanban" id="kanban"></div>
+    </section>
+
+    <section class="card" data-pane="menu" hidden>
+      <div class="card-head"><div><div class="card-title">Menu & stock</div><div class="card-sub">Change a price → <code>trg_menuitem_price_audit</code> logs it. Switch an item off → the order trigger rejects it.</div></div></div>
+      <div id="menuTable"></div>
+    </section>
+
+    <div data-pane="history" hidden>
+      <section class="card">
+        <div class="card-head"><div><div class="card-title">Orders</div><div class="card-sub">From the view <code>v_order_details</code>. Click a row.</div></div>
+          <div class="seg" id="statusSeg"><button class="on" data-s="">All</button><button data-s="placed">Placed</button><button data-s="preparing">Preparing</button><button data-s="ready">Ready</button><button data-s="completed">Done</button><button data-s="cancelled">Cancelled</button></div>
+        </div>
+        <div id="ordersTable"></div>
+      </section>
+      <section class="card" style="margin-top:18px">
+        <div class="card-head"><div><div class="card-title">Audit log</div><div class="card-sub">Written only by the trigger <code>trg_orders_status_audit</code></div></div></div>
+        <div id="audit"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="publisher-credit">
+    <span>Published by <a href="https://github.com/Jayram-5787" rel="noopener noreferrer" target="_blank">Jayram Mule</a></span>
+    <a href="https://github.com/Jayram-5787/CampusEats" rel="noopener noreferrer" target="_blank">View on GitHub <span aria-hidden="true">↗</span></a>
+  </footer>
+
+  <aside class="drawer" id="drawer" aria-label="Order details">
+    <div class="row" style="justify-content:space-between;margin-bottom:18px">
+      <div><div class="eyebrow" style="margin-bottom:6px">Order</div><h2 style="font-size:44px">#<span id="dId"></span></h2></div>
+      <button class="x-btn" data-close aria-label="Close">×</button>
+    </div>
+    <div id="dInfo" class="stack"></div>
+    <div class="row" id="dActions" style="margin-top:22px"></div>
+    <h3 style="font-size:18px;margin:28px 0 6px">Timeline</h3>
+    <p class="muted" style="font-size:13px">audit_log rows · gaps via <code>LAG()</code></p>
+    <ol class="db-steps" id="dTimeline"></ol>
+  </aside>
+
+  <script type="module" src="js/kitchen.js"></script>
+</body>
+</html>

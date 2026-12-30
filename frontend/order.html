@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Order — CampusEats</title>
+  <meta name="publisher" content="Jayram Mule" />
+  <meta name="description" content="Build a tray from a campus stall and follow the database transaction behind a simulated order. Published by Jayram Mule." />
+  <meta name="theme-color" content="#0b0a09" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&amp;f[]=satoshi@400,500,700&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","gsap":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js","gsap/ScrollTrigger":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js","lenis":"https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs"}}</script>
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Student ordering</div>
+        <h1 class="page-title" data-split>Hungry? <em>Skip the queue.</em></h1>
+        <p class="lede" data-reveal>One click calls <code>place_order</code>: one transaction, all or nothing.</p>
+      </div>
+      <a href="kitchen.html" class="btn btn-ghost" data-reveal>Open kitchen <span class="arrow">→</span></a>
+    </div>
+
+    <div class="order-layout">
+      <div>
+        <div class="step-label"><span>1</span>Who's ordering?</div>
+        <div class="row" data-reveal>
+          <select id="customer" class="select" style="min-width:280px" aria-label="Customer"></select>
+          <span class="muted" id="wallet" style="font-size:14px"></span>
+        </div>
+
+        <div class="step-label"><span>2</span>Pick a canteen & stall</div>
+        <div class="seg" id="canteens" role="tablist" aria-label="Canteen" data-reveal></div>
+        <div class="stall-grid" id="stalls" style="margin-top:14px"></div>
+
+        <div class="step-label"><span>3</span>Choose your food <span class="spacer" style="background:none;width:auto"></span></div>
+        <div class="seg" id="cats" style="margin-bottom:16px"></div>
+        <div class="menu-grid" id="menu"><div class="empty">Pick a stall to see its menu.</div></div>
+      </div>
+
+      <aside class="card cart" aria-label="Cart">
+        <div class="card-head"><div><div class="card-title">Your tray</div><div class="card-sub" id="cartStall">No stall selected</div></div><span class="tag" id="cartCount">0 items</span></div>
+        <div id="cartLines"><div class="empty">Tap + on a dish to add it.</div></div>
+        <div id="also"></div>
+        <div style="margin-top:18px" class="stack">
+          <div class="field">Payment method
+            <div class="seg" id="pay">
+              <button class="on" data-v="upi">UPI</button><button data-v="card">Card</button><button data-v="cash">Cash</button><button data-v="wallet">Wallet</button>
+            </div>
+          </div>
+          <label class="field">Coupon
+            <select id="coupon" class="select"><option value="">No coupon</option></select>
+          </label>
+        </div>
+        <div class="cart-total"><span class="muted">Total</span><b id="total">₹0</b></div>
+        <button class="btn btn-primary" id="placeBtn" style="width:100%" disabled>Place order <span class="arrow">→</span></button>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="publisher-credit">
+    <span>Published by <a href="https://github.com/Jayram-5787" rel="noopener noreferrer" target="_blank">Jayram Mule</a></span>
+    <a href="https://github.com/Jayram-5787/CampusEats" rel="noopener noreferrer" target="_blank">View on GitHub <span aria-hidden="true">↗</span></a>
+  </footer>
+
+  <div class="modal" id="receipt" role="dialog" aria-modal="true" aria-labelledby="rcTitle">
+    <div class="receipt-top">
+      <div>
+        <div class="eyebrow" style="margin-bottom:8px">Order confirmed</div>
+        <h2 id="rcTitle" style="font-size:44px">Order #<span id="rcId"></span></h2>
+        <p class="muted" id="rcMeta" style="margin-top:6px"></p>
+      </div>
+      <button class="x-btn" data-close aria-label="Close">×</button>
+    </div>
+    <h3 style="font-size:18px;margin-top:22px">What just happened in the database</h3>
+    <ol class="db-steps" id="dbSteps"></ol>
+    <div class="row" style="margin-top:10px">
+      <a class="btn btn-ghost btn-sm" id="rcTrack" href="kitchen.html">Track it in the kitchen</a>
+      <a class="btn btn-ghost btn-sm" href="dashboard.html">See the dashboard</a>
+      <button class="btn btn-primary btn-sm" data-close>Order again</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/order.js"></script>
+</body>
+</html>
